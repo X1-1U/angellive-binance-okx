@@ -635,7 +635,9 @@ function _ok_qualityMeta(protocol, quality) {
     sd: "標清",
     ld: "流暢"
   };
-  const hlsRanks = { auto: 10000, uhd: 9000, hd: 8000, sd: 7000, ld: 6000 };
+  // 「HLS 自動」是上游的 abr.m3u8；2026-12-03 實測多個直播間、雙 CDN 都回 404，
+  // 排到所有固定畫質（含 FLV）之後，避免宿主預設選到無法播放的第一條。
+  const hlsRanks = { uhd: 9000, hd: 8000, sd: 7000, ld: 6000, auto: 5400 };
   const flvRanks = { uhd: 5900, hd: 5800, sd: 5700, ld: 5600, auto: 5500 };
   return {
     title: `${format === "flv" ? "FLV" : "HLS"} ${names[level] || level.toUpperCase() || "原畫"}`,

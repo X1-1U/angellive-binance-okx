@@ -1,5 +1,7 @@
 # Binance + OKX + YouTube + Twitch Live for AngelLive
 
+2026-12-03 OKX 1.2.11：修正播放失敗。OKX 自 2026-10-15 起把播放資訊接口（`/livestream/v1/info`）改為回傳 base64 加密內容，舊版插件因此報 `INVALID_RESPONSE`、無法取得播放地址（12-03 實測 1.2.10 仍失敗）。新版按 OKX 網頁端相同方式解密（金鑰由回應標頭 `x-response-authorization`、`x-response-time` 推出，AES-256-CBC、IV 全 0），以純 JS 實作，只在非 JSON 且帶上述標頭的回應才嘗試；目錄取樣收到 429 限流即停止。另外，上游的「HLS 自動」（`abr.m3u8`）在 12-03 實測的 3 個直播間、2 個 CDN 全部 404，原本排在第一位，改排到所有畫質最後，預設改為 HLS 超清；其他固定畫質的 HLS 清單與 FLV 皆可讀取。Apple TV 實機尚待驗證。Binance、Twitch、YouTube 不變。
+
 2026-11-26 審查修復：Binance 1.2.14 嚴格按每次請求前的剩餘時間執行收藏查詢，並保留並行目錄的成功頁；OKX 1.2.10 逐一驗證同主播的場次，避免舊場擋住新場播放／彈幕，無回應的歷史訊息請求每 10 秒重試原序號；YouTube 1.0.2 下播回應缺少資料時保留收藏標題、主播、頻道 ID 和封面。Twitch 正式版與測試版不變。
 
 新回歸：`node --test tests/review-regressions.test.mjs`；完整測試：`node --test tests/*.test.mjs`。回歸覆蓋慢回應總預算、單頁／單候選失敗、同批空頁、OKX 舊場與新場、歷史請求未回應與恢復、YouTube 缺失資料與冷啟動身分。測試使用實際插件與模擬 HTTP／時鐘，不代表已完成 Apple TV 實機或真實解碼驗證。
@@ -19,8 +21,6 @@
 本輪上游採樣：Binance 房間 `46616480023866` 共 12 次清單／分片採樣，12 個不同序號、0 次失敗，窗口約 2.885–2.973 秒；不等同連續解碼測試。OKX 在播放解析階段回報 `INVALID_RESPONSE`，未進入 HLS 分片檢查，不能宣稱 OKX 實網流暢度通過。兩平台與 YouTube／Twitch 契約測試及打包校驗通過。
 
 HLS 診斷：`node scripts/smoke-hls.mjs binance` 或 `node scripts/smoke-hls.mjs okx`，可附加房間 ID 與採樣次數（預設 12，間隔 10 秒）。檢查清單序號、可用窗口及最新完整分片下載；不保存影音、不輸出簽名 URL。每次 curl 為新連線，下載時間不能等同播放器持續吞吐量或使用者家中網路；此檢查也不驗證解碼、音畫同步或實機緩衝。HLS 緩衝策略由宿主控制，不偽造上游清單或不存在的 buffer 參數。更新後選 HLS 連續觀看 10 分鐘，若能查看核心資訊，確認為 AVPlayer；仍卡頓時記錄核心、清晰度、發生時間再比較，避免把格式切換當成核心切換。
-
-2026-10-15 OKX 1.2.10：OKX 的播放資訊接口（`/livestream/v1/info`）改為回傳 base64 加密內容，舊版插件因此無法取得播放地址。新版按 OKX 網頁端相同方式解密（金鑰由回應標頭 `x-response-authorization`、`x-response-time` 推出，AES-256-CBC），以純 JS 實作；同時讓目錄取樣在收到 429 限流時停止。Binance、Twitch、YouTube 同日實測正常，未改動。
 
 2026-10-05 Binance 1.2.10：直播預設改用 FLV，HLS 降為備用。實測 Binance 直播 HLS 清單固定只有 3 個約 1 秒的分片（`TARGETDURATION:1`，窗口不足 3 秒，遠低於 HLS 建議的 6 個分片），播放器沒有緩衝餘量，網路稍有抖動就掉出窗口，這是 AVPlayer 與 ME 都會週期性卡頓的原因，插件無法改變上游清單。同一房間的 FLV 連續 20 秒下載穩定約 1.9 Mbps。此結論來自接口實測，尚未在 Apple TV 實機驗證 FLV 的觀感。
 
@@ -160,7 +160,7 @@ node tests/twitch-test-contract.test.mjs
 
 ```text
 dist/binance-1.2.14.zip
-dist/okx-1.2.10.zip
+dist/okx-1.2.11.zip
 dist/youtube-tw-1.0.2.zip
 dist/twitch-live-1.2.1.zip
 dist/twitch-live-test-0.2.1.zip

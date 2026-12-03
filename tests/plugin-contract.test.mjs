@@ -357,6 +357,9 @@ const okxPlayback = await okx.plugin.getPlayback({ roomId: "fixtureShareCode-1" 
 assert.equal(okxPlayback.length, 2);
 assert.equal(okxPlayback[0].qualitys[0].liveCodeType, "m3u8");
 assert.equal(okxPlayback[0].qualitys.some((item) => item.liveCodeType === "flv"), true);
+// 2026-12 實測上游「HLS 自動」（abr.m3u8）全部 404：不可排第一（宿主預設選第一條），排在固定畫質之後。
+assert.deepEqual(Array.from(okxPlayback[0].qualitys, (item) => item.title), ["HLS 高清", "FLV 高清", "HLS 自動"]);
+assert.deepEqual(Array.from(okxPlayback[1].qualitys, (item) => item.title), ["HLS 自動"], "只有自動時仍保留");
 for (const line of okxPlayback) {
   for (const quality of line.qualitys) {
     assert.equal(quality.playbackHints.latencyMode, "standard");
