@@ -1,20 +1,21 @@
 {
   "apiVersion": 1,
-  "generatedAt": "2026-11-26T13:17:00Z",
+  "generatedAt": "2026-12-03T15:35:23Z",
   "sourceName": "OKX Orbit Live for AngelLive",
   "plugins": [
     {
       "pluginId": "okx",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "platform": "okx",
       "platformName": "OKX Orbit Live",
       "platformDescription": "OKX Orbit 公開直播、播放與聊天（非官方社群插件）",
       "zipURLs": [
-        "https://raw.githubusercontent.com/X1-1U/angellive-binance-okx/main/dist/okx-1.2.10.zip"
+        "https://raw.githubusercontent.com/X1-1U/angellive-binance-okx/main/dist/okx-1.2.11.zip"
       ],
-      "zipURL": "https://raw.githubusercontent.com/X1-1U/angellive-binance-okx/main/dist/okx-1.2.10.zip",
-      "sha256": "08b9542ed5399de6902fef4a11cb8c1610f214b96131f3ee712ff798266265af",
+      "zipURL": "https://raw.githubusercontent.com/X1-1U/angellive-binance-okx/main/dist/okx-1.2.11.zip",
+      "sha256": "5a3276c701b95be9598e5d32fd7f990394e9ad59e7696b0702e0ac2e07f25b32",
       "changelog": [
+        "1.2.11：修正播放失敗。OKX 播放資訊接口改為回傳加密內容（畫面上看到的亂碼），插件改為依官方網頁相同方式解密後再讀取播放地址；上游「HLS 自動」目前回應 404，改排到最後，預設使用 HLS 超清；目錄取樣碰到上游限流（429）即停止，避免連帶擋住播放與狀態請求",
         "1.2.10：播放與彈幕逐一確認同主播的候選房間；歷史請求無回應時每 10 秒重試原序號，依請求 ID 配對成功回應，避免延遲舊回應取消新請求；空成功回應也會完成該序號，保留無請求 ID 回應的相容性",
         "1.2.9：修正上一版收藏容易全部未知的回歸；每次狀態請求放寬至最多 8 秒，總預算 16 秒；新場次目錄補查失敗不覆蓋本次已確認狀態；合併同批匿名 token 與分頁查詢，降低重複請求",
         "1.2.8：收藏優先查詢房間即時狀態；接口失敗或缺少狀態時顯示未知，不再沿用快取直播或誤判下播；限制收藏查詢時間並保留新場次追蹤",

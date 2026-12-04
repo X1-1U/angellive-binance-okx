@@ -1,5 +1,7 @@
 # Binance + OKX + YouTube + Twitch Live for AngelLive
 
+2026-12-03 OKX 1.2.11：修正播放失敗。OKX 自 2026-10-15 起把播放資訊接口（`/livestream/v1/info`）改為回傳 base64 加密內容，舊版插件因此報 `INVALID_RESPONSE`、無法取得播放地址（12-03 實測 1.2.10 仍失敗）。新版按 OKX 網頁端相同方式解密（金鑰由回應標頭 `x-response-authorization`、`x-response-time` 推出，AES-256-CBC、IV 全 0），以純 JS 實作，只在非 JSON 且帶上述標頭的回應才嘗試；目錄取樣收到 429 限流即停止。另外，上游的「HLS 自動」（`abr.m3u8`）在 12-03 實測的 3 個直播間、2 個 CDN 全部 404，原本排在第一位，改排到所有畫質最後，預設改為 HLS 超清；其他固定畫質的 HLS 清單與 FLV 皆可讀取。Apple TV 實機尚待驗證。Binance、Twitch、YouTube 不變。
+
 2026-11-26 審查修復：Binance 1.2.14 嚴格按每次請求前的剩餘時間執行收藏查詢，並保留並行目錄的成功頁；OKX 1.2.10 逐一驗證同主播的場次，避免舊場擋住新場播放／彈幕，無回應的歷史訊息請求每 10 秒重試原序號；YouTube 1.0.2 下播回應缺少資料時保留收藏標題、主播、頻道 ID 和封面。Twitch 正式版與測試版不變。
 
 新回歸：`node --test tests/review-regressions.test.mjs`；完整測試：`node --test tests/*.test.mjs`。回歸覆蓋慢回應總預算、單頁／單候選失敗、同批空頁、OKX 舊場與新場、歷史請求未回應與恢復、YouTube 缺失資料與冷啟動身分。測試使用實際插件與模擬 HTTP／時鐘，不代表已完成 Apple TV 實機或真實解碼驗證。
@@ -158,7 +160,7 @@ node tests/twitch-test-contract.test.mjs
 
 ```text
 dist/binance-1.2.14.zip
-dist/okx-1.2.10.zip
+dist/okx-1.2.11.zip
 dist/youtube-tw-1.0.2.zip
 dist/twitch-live-1.2.1.zip
 dist/twitch-live-test-0.2.1.zip
